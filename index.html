@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Un lirio para ti</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 45%,#fff0f4 0%,#fddde6 55%,#f9c9d8 100%);overflow:hidden;font-family:'Caveat','Segoe Script',cursive;color:#a8566f;-webkit-tap-highlight-color:transparent;user-select:none}
+#stage{position:fixed;inset:0}
+#lily{position:absolute;left:50%;top:50%;width:min(46vmin,260px);height:min(46vmin,260px);margin:calc(min(46vmin,260px)/-2) 0 0 calc(min(46vmin,260px)/-2);cursor:pointer;z-index:5;transition:transform .8s cubic-bezier(.3,1.4,.5,1);border:0;background:none;padding:0}
+#lily svg{width:100%;height:100%;overflow:visible;animation:beat 1.6s ease-in-out infinite;filter:drop-shadow(0 6px 14px rgba(214,110,145,.35))}
+#stage.open #lily{transform:scale(.52)}
+@keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.09)}28%{transform:scale(1)}42%{transform:scale(1.06)}56%{transform:scale(1)}}
+.ring{position:absolute;left:50%;top:50%;width:min(46vmin,260px);height:min(46vmin,260px);margin:calc(min(46vmin,260px)/-2) 0 0 calc(min(46vmin,260px)/-2);border-radius:50%;border:2px solid rgba(232,130,160,.5);animation:ring 1.6s ease-out infinite;pointer-events:none}
+@keyframes ring{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+#stage.open .ring{display:none}
+.pol{position:absolute;left:50%;top:50%;width:var(--p);padding:calc(var(--p)*.07) calc(var(--p)*.07) calc(var(--p)*.2);background:#fffdfd;border-radius:3px;box-shadow:0 4px 12px rgba(160,70,100,.28);cursor:pointer;opacity:0;transform:translate(-50%,-50%) scale(0);transition:transform .8s cubic-bezier(.2,1.2,.4,1),opacity .5s}
+.pol.show{opacity:1;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r))}
+.pol:active{filter:brightness(1.05)}
+.pol img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#fbd5e0}
+#hint{position:fixed;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));text-align:center;font-size:26px;transition:opacity .6s;pointer-events:none}
+#stage.open~#hint{opacity:0}
+#add{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:600 18px 'Caveat',cursive;color:#a8566f;background:rgba(255,255,255,.7);border:1px solid #f0b3c6;border-radius:20px;padding:6px 14px;cursor:pointer;z-index:8}
+#song{position:fixed;right:14px;bottom:calc(58px + env(safe-area-inset-bottom,0px));font:600 18px 'Caveat',cursive;color:#a8566f;background:rgba(255,255,255,.7);border:1px solid #f0b3c6;border-radius:20px;padding:6px 14px;cursor:pointer;z-index:8}
+#mus{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:40px;height:40px;border-radius:50%;font-size:20px;color:#a8566f;background:rgba(255,255,255,.7);border:1px solid #f0b3c6;cursor:pointer;z-index:8;display:none}
+#mus.off{opacity:.55}
+#ov{position:fixed;inset:0;background:rgba(250,200,216,.78);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+#ov.on{display:flex}
+#big{width:min(80vw,340px);background:#fffdfd;padding:14px 14px 20px;border-radius:4px;box-shadow:0 14px 40px rgba(150,60,95,.4);text-align:center;transform:rotate(-2deg);animation:pop .45s cubic-bezier(.2,1.3,.4,1)}
+#big img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+#big p{margin:16px 6px 0;font-size:clamp(24px,6vw,30px);line-height:1.15;font-weight:700;color:#b24a6c}
+@keyframes pop{from{transform:scale(.3) rotate(8deg);opacity:0}to{transform:scale(1) rotate(-2deg);opacity:1}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="ring"></div>
+  <button id="lily" aria-label="Lirio">
+    <svg viewBox="-100 -100 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="pg" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#f4a6bf"/><stop offset=".45" stop-color="#fde1ea"/><stop offset="1" stop-color="#fff8fa"/>
+        </linearGradient>
+        <linearGradient id="pg2" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#ee94b1"/><stop offset=".5" stop-color="#fbd3e0"/><stop offset="1" stop-color="#ffeef3"/>
+        </linearGradient>
+      </defs>
+      <g id="petals"></g>
+      <g id="stamens"></g>
+      <circle r="5" fill="#f7e7a2"/>
+    </svg>
+  </button>
+</div>
+<div id="hint">Toca el lirio ♡</div>
+<label id="add">＋ Mis fotos<input id="file" type="file" accept="image/*" multiple hidden></label>
+<label id="song">♪ Mi canción<input id="sfile" type="file" accept="audio/*" hidden></label>
+<button id="mus" aria-label="Música">♪</button>
+<div id="ov"><div id="big"><img alt=""><p></p></div></div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage'),ov=document.getElementById('ov');
+  var bigImg=document.querySelector('#big img'),bigTxt=document.querySelector('#big p');
+
+  // Lirio visto desde arriba: 6 pétalos
+  var petal='M0,0 C-24,-28 -22,-72 0,-96 C22,-72 24,-28 0,0Z';
+  var ph='';
+  [60,180,300].forEach(function(a){ph+='<g transform="rotate('+a+')"><path d="'+petal+'" fill="url(#pg2)" opacity=".95"/></g>';});
+  [0,120,240].forEach(function(a){ph+='<g transform="rotate('+a+')"><path d="'+petal+'" fill="url(#pg)" stroke="#f3a9c0" stroke-width=".8"/><path d="M0,-6 L0,-78" stroke="#f08fb0" stroke-width="1.4" stroke-linecap="round" opacity=".7"/><circle cx="-5" cy="-38" r="1.4" fill="#e0709a"/><circle cx="5" cy="-48" r="1.4" fill="#e0709a"/><circle cx="-4" cy="-58" r="1.2" fill="#e0709a"/></g>';});
+  document.getElementById('petals').innerHTML=ph;
+  var st='';
+  for(var i=0;i<6;i++){var a=i*60+20;st+='<g transform="rotate('+a+')"><path d="M0,0 L0,-34" stroke="#f3c6d4" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="0" cy="-37" rx="3.6" ry="8" fill="#e9a35f"/></g>';}
+  document.getElementById('stamens').innerHTML=st;
+
+  // Fotos de ejemplo (degradados pastel); se pueden cambiar con "Mis fotos"
+  var tints=[['#ffd1dc','#ffb3c8'],['#ffe0cc','#ffc1a6'],['#e8d5ff','#ccb0f5'],['#d5f0ff','#a9dcf5'],['#ffeab8','#ffd37a'],['#d8f5e3','#a8e3c1']];
+  function ph2(i){
+    var c=tints[i%tints.length];
+    var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><text x="50" y="64" font-size="40" text-anchor="middle" fill="#fff" opacity=".85">♡</text></svg>';
+    return 'data:image/svg+xml;utf8,'+encodeURIComponent(s);
+  }
+
+  var phrases=[
+    'Eres mi flor favorita ❀','Contigo todo florece','Mi lugar feliz tiene tu nombre',
+    'Cada día a tu lado es un regalo','Eres la razón de mis sonrisas','Contigo, cualquier lugar es hogar',
+    'Mi corazón late por ti','Eres luz en mis días grises','Qué bonito es quererte',
+    'Gracias por existir en mi vida','Tus abrazos son mi calma','Eres todo lo que soñé',
+    'Haces que el mundo sea más suave','Te elegiría en cada vida','Eres mi más bonita casualidad',
+    'Todo lo lindo me recuerda a ti','Mi mejor aventura eres tú','Siempre tuyo, siempre contigo'
+  ];
+  var N=phrases.length,pols=[];
+
+  for(var i=0;i<N;i++){
+    var el=document.createElement('div');el.className='pol';
+    var im=document.createElement('img');im.alt='';im.src=ph2(i);im.draggable=false;
+    el.appendChild(im);el.dataset.i=i;
+    el.addEventListener('click',function(e){e.stopPropagation();openBig(+this.dataset.i);});
+    stage.appendChild(el);pols.push(el);
+  }
+
+  function layout(){
+    var W=innerWidth,H=innerHeight,s=Math.min(W/36,H/36),p=Math.max(52,s*5.6);
+    stage.style.setProperty('--p',p+'px');
+    pols.forEach(function(el,i){
+      var t=(i/N)*Math.PI*2+0.15;
+      var hx=16*Math.pow(Math.sin(t),3);
+      var hy=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+      var rnd=Math.sin(i*12.9898)*43758.5453;rnd=rnd-Math.floor(rnd);
+      el.style.setProperty('--x',(hx*s)+'px');
+      el.style.setProperty('--y',(-(hy+2.5)*s)+'px');
+      el.style.setProperty('--r',((rnd-.5)*26)+'deg');
+      el.style.zIndex=(i%2?2:3);
+    });
+  }
+  layout();addEventListener('resize',layout);
+
+  var opened=false;
+  document.getElementById('lily').addEventListener('click',function(){
+    opened=!opened;stage.classList.toggle('open',opened);startMusic();
+    pols.forEach(function(el,i){
+      el.style.transitionDelay=(opened?i*70:(N-i)*25)+'ms';
+      el.classList.toggle('show',opened);
+    });
+  });
+
+  function openBig(i){
+    bigImg.src=pols[i].querySelector('img').src;
+    bigTxt.textContent=phrases[i];
+    ov.classList.add('on');
+  }
+  ov.addEventListener('click',function(){ov.classList.remove('on');});
+
+  document.getElementById('file').addEventListener('change',function(e){
+    var files=Array.prototype.slice.call(e.target.files||[]);
+    if(!files.length)return;
+    var urls=[],done=0;
+    files.forEach(function(f,k){
+      var r=new FileReader();
+      r.onload=function(){urls[k]=r.result;done++;
+        if(done===files.length){pols.forEach(function(el,i){el.querySelector('img').src=urls[i%urls.length];});}
+      };
+      r.readAsDataURL(f);
+    });
+  });
+
+  // Música de fondo
+  var SONG='';
+  var audio=new Audio();audio.loop=true;audio.volume=.7;
+  var mus=document.getElementById('mus'),paused=false;
+  function setSrc(u){audio.src=u;mus.style.display='block';}
+  if(SONG)setSrc(SONG);
+  function startMusic(){if(audio.src&&!paused){var p=audio.play();if(p&&p.catch)p.catch(function(){});}}
+  mus.addEventListener('click',function(){
+    paused=!paused;mus.classList.toggle('off',paused);
+    if(paused)audio.pause();else startMusic();
+  });
+  document.getElementById('sfile').addEventListener('change',function(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    setSrc(URL.createObjectURL(f));paused=false;mus.classList.remove('off');startMusic();
+  });
+})();
+</script>
+</body>
+</html>
